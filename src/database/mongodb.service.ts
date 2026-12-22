@@ -21,6 +21,10 @@ export class MongoService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly config: ConfigService<AppConfig, true>) {
     this.client = new MongoClient(
       this.config.get('mongodbUri', { infer: true }),
+      {
+        serverSelectionTimeoutMS: 10_000,
+        connectTimeoutMS: 10_000,
+      },
     );
     this.db = this.client.db(this.config.get('mongodbDb', { infer: true }));
   }
@@ -33,6 +37,10 @@ export class MongoService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleDestroy(): Promise<void> {
     await this.client?.close();
+  }
+
+  async ping(): Promise<void> {
+    await this.db.command({ ping: 1 });
   }
 
   get users(): Collection<UserDocument> {
